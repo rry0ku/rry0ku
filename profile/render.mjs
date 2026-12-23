@@ -228,7 +228,6 @@ async function renderStackCard(config, palette) {
         `<g transform="translate(${cx},${cy})">`,
         `<g class="tile t${idx}">`,
         `<rect x="${-half}" y="${-half}" width="${tileSize}" height="${tileSize}" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1.2"/>`,
-        `<rect class="sq tdot t${idx}" x="${half - 14}" y="${-half + 8}" width="6" height="6" rx="1.4" fill="${palette.squares[idx % 2 === 0 ? 4 : 2]}"/>`,
         `<g transform="translate(-19,-35)">${iconSvg}</g>`,
         `<text x="0" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="${palette.text}">${escapeXml(tool)}</text>`,
         `</g>`,
@@ -241,8 +240,6 @@ async function renderStackCard(config, palette) {
   const animCss = [
     `@keyframes tileFloat{0%,38%,100%{transform:translateY(0) scale(1)}16%{transform:translateY(-4px) scale(1.028)}}`,
     `.tile{animation:tileFloat 6.2s ease-in-out infinite;}`,
-    `@keyframes dotPulse{0%,38%,100%{transform:scale(1);fill:${palette.squares[2]}}16%{transform:scale(1.32);fill:${palette.accentStrong}}}`,
-    `.tdot{animation:dotPulse 6.2s ease-in-out infinite;}`,
     buildDelayClasses("t", tools.length, 0.22)
   ].join("");
 
