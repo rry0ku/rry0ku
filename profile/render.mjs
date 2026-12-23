@@ -196,7 +196,7 @@ async function renderHeaderCard(config, avatarCells, themeName, palette) {
 
 async function renderStackCard(config, palette) {
   const tools = (config.stack || []).slice(0, 16);
-  const cols = 8;
+  const cols = tools.length > 8 ? Math.min(8, Math.ceil(tools.length / 2)) : Math.max(1, tools.length);
   const rows = Math.max(1, Math.ceil(tools.length / cols));
   const tileSize = 136;
   const gap = 16;

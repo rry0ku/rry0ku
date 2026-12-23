@@ -8,18 +8,16 @@
     "Rust",
     "C",
     "Python",
-    "Kotlin",
-    "TypeScript",
-    "Tauri",
     "Linux",
     "Arch Linux",
     "GNU Bash",
+    "Wireshark",
+    "Nmap",
+    "Burp Suite",
     "Hyprland",
     "Wayland",
-    "Wireshark",
     "Git",
-    "Neovim",
-    "FFmpeg"
+    "Neovim"
   ],
   "projects": [
     {
