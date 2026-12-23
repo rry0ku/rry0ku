@@ -8,17 +8,9 @@
 
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg">
-  <img alt="About rry0ku as git commits" src="./profile/cards/about-light.svg" width="100%">
-</picture>
-</p>
-
-<p align="center">
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg">
-  <img alt="rry0ku tech stack: Rust, C, Kotlin, TypeScript, Tauri, Linux, Arch Linux, GNU Bash, Hyprland, Wayland, Wireshark, Git, Neovim, FFmpeg" src="./profile/cards/stack-light.svg" width="100%">
+  <img alt="rry0ku tech stack: Rust, C, Python, Kotlin, TypeScript, Tauri, Linux, Arch Linux, GNU Bash, Hyprland, Wayland, Wireshark, Git, Neovim, FFmpeg" src="./profile/cards/stack-light.svg" width="100%">
 </picture>
 </p>
 
@@ -47,7 +39,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-heading-light.svg">
-  <img alt="Featured repositories heading" src="./profile/cards/projects-heading-light.svg" width="100%">
+  <img alt="Selected repositories heading" src="./profile/cards/projects-heading-light.svg" width="100%">
 </picture>
 </p>
 
@@ -111,15 +103,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-4-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-4-light.svg">
-  <img alt="Discord: rry0ku: Say hello" src="./profile/cards/link-4-light.svg" width="23%">
+  <img alt="Discord: rry0ku: rry0ku.github.io/#contact" src="./profile/cards/link-4-light.svg" width="23%">
 </picture>
 </a>
-</p>
-
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/footer-light.svg">
-  <img alt="git push origin main: Everything up-to-date" src="./profile/cards/footer-light.svg" width="100%">
-</picture>
 </p>

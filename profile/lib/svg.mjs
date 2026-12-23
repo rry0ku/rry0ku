@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,10 +26,6 @@ export function escapeXml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-export function shortCommitHash(text) {
-  return crypto.createHash("sha256").update(String(text)).digest("hex").slice(0, 7);
 }
 
 export function formatShortDate(iso) {
@@ -74,8 +69,7 @@ export function wrapLines(text, maxChars, maxLines = 2) {
 
 export async function buildEmbeddedFontCss(textSamples) {
   const uniqueChars = [...new Set(textSamples.join("") + " ")].sort().join("");
-  const cacheKey = uniqueChars;
-  if (subsetCache.has(cacheKey)) return subsetCache.get(cacheKey);
+  if (subsetCache.has(uniqueChars)) return subsetCache.get(uniqueChars);
 
   const { regular, bold } = await loadBaseFonts();
   const [regSub, boldSub] = await Promise.all([
@@ -91,29 +85,10 @@ export async function buildEmbeddedFontCss(textSamples) {
     `@font-face{font-family:'JBMono';font-style:normal;font-weight:700;font-display:block;src:url('data:font/woff2;base64,${boldB64}') format('woff2');}`
   ].join("\n");
 
-  subsetCache.set(cacheKey, css);
+  subsetCache.set(uniqueChars, css);
   return css;
 }
 
-export function renderCornerPixels(x, y, palette, size = 6, gap = 2) {
-  const step = size + gap;
-  return [
-    `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[4]}"/>`,
-    `<rect x="${x + step}" y="${y}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[2]}"/>`,
-    `<rect x="${x}" y="${y + step}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[3]}"/>`,
-    `<rect x="${x + step}" y="${y + step}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[0]}"/>`
-  ].join("");
-}
-
-export function renderSampleBadge(rightX, y, palette) {
-  const w = 104;
-  const h = 24;
-  const x = rightX - w;
-  return [
-    `<g>`,
-    `<rect x="${x}" y="${y - 16}" width="${w}" height="${h}" rx="4" fill="${palette.surface}" stroke="${palette.controlBorder}" stroke-width="1"/>`,
-    `<rect x="${x + 8}" y="${y - 8}" width="7" height="7" rx="1.5" fill="${palette.accent}"/>`,
-    `<text x="${x + 21}" y="${y}" font-family="'JBMono',monospace" font-size="11" font-weight="700" fill="${palette.text}">Sample data</text>`,
-    `</g>`
-  ].join("");
+export function renderSampleLabel(rightX, y, palette) {
+  return `<text x="${rightX}" y="${y}" text-anchor="end" font-family="'JBMono',monospace" font-size="11" fill="${palette.secondaryText}">Sample data</text>`;
 }
