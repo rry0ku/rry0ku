@@ -1,0 +1,129 @@
+{
+  "username": "rry0ku",
+  "shortName": "rry0ku",
+  "role": "Cybersecurity student focused on Linux, networking & security tooling. Lead developer at Veluna HQ.",
+  "location": "India",
+  "avatar": "profile/avatar.png",
+  "about": [
+    {
+      "message": "feat(veluna): offline desktop audio pipeline in Rust & Tauri",
+      "date": "today"
+    },
+    {
+      "message": "sec(ferrix-usb): read-only snapshot parser for air-gapped media",
+      "date": "this week"
+    },
+    {
+      "message": "ship(veluna-android): native Kotlin streaming client without telemetry",
+      "date": "last month"
+    },
+    {
+      "message": "init: first Linux internals & network security tooling repos",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    "Rust",
+    "Kotlin",
+    "TypeScript",
+    "Tauri",
+    "Linux",
+    "Arch Linux",
+    "Hyprland",
+    "Wayland",
+    "GNU Bash",
+    "Lua",
+    "Android",
+    "Wireshark",
+    "Git",
+    "Neovim",
+    "Docker",
+    "FFmpeg"
+  ],
+  "projects": [
+    {
+      "name": "velunahq/veluna",
+      "url": "https://github.com/velunahq/veluna",
+      "description": "Ad-free desktop music streaming application powered by YouTube.",
+      "language": "Rust",
+      "tags": ["tauri", "audio", "desktop"]
+    },
+    {
+      "name": "rry0ku/ferrix-usb",
+      "url": "https://github.com/rry0ku/ferrix-usb",
+      "description": "Vets removable media from a read-only snapshot before air-gapped use.",
+      "language": "Rust",
+      "tags": ["air-gap", "forensics", "security"]
+    },
+    {
+      "name": "rry0ku/dexrice",
+      "url": "https://github.com/rry0ku/dexrice",
+      "description": "Arch Linux Hyprland and Dank Material Shell dotfiles and setup script.",
+      "language": "Lua",
+      "tags": ["arch-linux", "hyprland", "dotfiles"]
+    },
+    {
+      "name": "velunahq/veluna-android",
+      "url": "https://github.com/velunahq/veluna-android",
+      "description": "Native Android streaming client for Veluna written in Kotlin.",
+      "language": "Kotlin",
+      "tags": ["android", "kotlin", "mobile"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Portfolio",
+      "sublabel": "rry0ku.github.io",
+      "url": "https://rry0ku.github.io",
+      "icon": "globe"
+    },
+    {
+      "label": "Veluna HQ",
+      "sublabel": "velunahq.github.io",
+      "url": "https://velunahq.github.io/",
+      "icon": "waveform"
+    },
+    {
+      "label": "Veluna Discord",
+      "sublabel": "discord.gg/u7QXUgPcqr",
+      "url": "https://discord.com/invite/u7QXUgPcqr",
+      "icon": "discord"
+    },
+    {
+      "label": "Discord: rry0ku",
+      "sublabel": "Say hello",
+      "url": "https://rry0ku.github.io/#contact",
+      "icon": "discord"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#F6F8EF",
+      "surface": "#ECF1DF",
+      "border": "#CFDABD",
+      "controlBorder": "#6B7A4F",
+      "text": "#141A0B",
+      "secondaryText": "#4A5638",
+      "accent": "#486600",
+      "accentStrong": "#7DA800",
+      "onAccent": "#F6F8EF",
+      "squares": ["#E4EBD5", "#C7DF86", "#9BC838", "#6C9900", "#3D5700"],
+      "avatarShades": ["#D7E8A6", "#C1DE73", "#A8CF45", "#8BB81D", "#6E9608", "#527300", "#364D00"],
+      "languagePalette": ["#3D5700", "#6C9900", "#9BC838", "#2B3D2B", "#6D7A5C", "#B6D663"]
+    },
+    "dark": {
+      "card": "#141414",
+      "surface": "#1B1E17",
+      "border": "#2A3021",
+      "controlBorder": "#6C7D4E",
+      "text": "#F4F7EC",
+      "secondaryText": "#9BA48C",
+      "accent": "#C6F135",
+      "accentStrong": "#D8F76E",
+      "onAccent": "#141414",
+      "squares": ["#1F231B", "#39471A", "#637D22", "#96BD2B", "#C6F135"],
+      "avatarShades": ["#262E19", "#3B4A1B", "#546B20", "#719125", "#8FB82A", "#ABD930", "#C6F135"],
+      "languagePalette": ["#C6F135", "#8AB825", "#E2F88E", "#55701B", "#95A383", "#3A4A1A"]
+    }
+  }
+}
