@@ -10,7 +10,8 @@ import {
   escapeXml,
   formatMonthDay,
   formatShortDate,
-  renderSampleLabel,
+  renderCornerPixels,
+  renderSampleBadge,
   wrapLines
 } from "./lib/svg.mjs";
 
@@ -50,10 +51,15 @@ function buildDelayClasses(prefix, count, stepSeconds, baseOffset = 0) {
   return rules.join("");
 }
 
-async function assembleSvg({ width, height, title, palette, borderColor, animCss = "", body }) {
+async function assembleSvg({ width, height, title, palette, borderColor, animCss, body }) {
   const usedText = extractRenderedText(body);
   const fontCss = await buildEmbeddedFontCss([usedText]);
   const stroke = borderColor || palette.border;
+  const cornerCss = [
+    `@keyframes cpPulse{0%,100%{opacity:.85;transform:scale(1)}30%{opacity:1;transform:scale(1.18)}60%{opacity:.85;transform:scale(1)}}`,
+    `.cp0,.cp1,.cp2{animation:cpPulse 4.4s ease-in-out infinite;}`,
+    `.cp1{animation-delay:.35s}.cp2{animation-delay:.7s}`
+  ].join("");
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(title)}">`,
@@ -61,105 +67,121 @@ async function assembleSvg({ width, height, title, palette, borderColor, animCss
     `<style>`,
     fontCss,
     `text{font-family:'JBMono',monospace;}`,
-    animCss ? `@media (prefers-reduced-motion: no-preference){${animCss}}` : "",
+    `.sq{transform-box:fill-box;transform-origin:center;}`,
+    `@media (prefers-reduced-motion: no-preference){`,
+    cornerCss,
+    animCss,
+    `}`,
     `@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}`,
     `</style>`,
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="2" fill="${palette.card}" stroke="${stroke}" stroke-width="1"/>`,
+    `<rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="8" fill="${palette.card}" stroke="${stroke}" stroke-width="1.5"/>`,
     body,
     `</svg>\n`
   ].join("");
 }
 
-function renderMatrixCornerTicks(x, y, w, h, color) {
-  const len = 8;
-  return [
-    `<path d="M${x} ${y + len}V${y}H${x + len}" fill="none" stroke="${color}" stroke-width="1.2"/>`,
-    `<path d="M${x + w - len} ${y}H${x + w}V${y + len}" fill="none" stroke="${color}" stroke-width="1.2"/>`,
-    `<path d="M${x} ${y + h - len}V${y + h}H${x + len}" fill="none" stroke="${color}" stroke-width="1.2"/>`,
-    `<path d="M${x + w - len} ${y + h}H${x + w}V${y + h - len}" fill="none" stroke="${color}" stroke-width="1.2"/>`
-  ].join("");
+function seededCellNoise(row, col) {
+  const h = Math.imul(row * 73 + col * 199 + 37, 2654435761) >>> 0;
+  const v = (h % 1000) / 1000;
+  if (v < 0.68) return 0;
+  if (v < 0.88) return 1;
+  return 2;
 }
 
 async function renderHeaderCard(config, avatarCells, themeName, palette) {
   const width = 1280;
-  const height = 376;
-
-  // Left architectural pane with 40x40 rounded-square portrait grid and 1px vertical divider
-  const sqSize = 6.2;
-  const sqStep = 7.7;
-  const avatarX = 35;
-  const avatarY = 35;
-  const dividerX = 376;
+  const height = 420;
+  const sqSize = 6.5;
+  const sqStep = 8;
+  const avatarX = 44;
+  const avatarY = 51;
 
   const parts = [
-    `<line x1="${dividerX}" y1="1" x2="${dividerX}" y2="${height - 1}" stroke="${palette.border}" stroke-width="1"/>`
+    `<rect x="${avatarX - 10}" y="${avatarY - 10}" width="338.5" height="338.5" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1"/>`
   ];
 
+  // 40x40 rounded-square avatar grid: stays permanently visible while a continuous diagonal shimmer wave passes across it
   for (const cell of avatarCells) {
     const shadeIdx = themeName === "dark" ? cell.darkShade : cell.lightShade;
     const fill = cell.isBg ? palette.squares[0] : palette.avatarShades[shadeIdx];
+    const band = Math.min(26, Math.floor((cell.x + cell.y) / 3));
     const x = (avatarX + cell.x * sqStep).toFixed(1).replace(/\.0$/, "");
     const y = (avatarY + cell.y * sqStep).toFixed(1).replace(/\.0$/, "");
-    parts.push(`<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="1" fill="${fill}"/>`);
+    const cls = cell.isBg ? `av-bg a${band}` : `sq av-fg a${band}`;
+    parts.push(`<rect class="${cls}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="1.6" fill="${fill}"/>`);
   }
 
-  // Right editorial pane: solid chartreuse tag + handle, framed 5x7 pixel-square name matrix, clean role below
-  const rightX = 418;
-  let handleX = rightX;
-
-  if (config.location) {
-    const locLabel = config.location.toUpperCase();
-    const tagW = Math.round(locLabel.length * 8.6 + 20);
-    parts.push(
-      `<rect x="${rightX}" y="30" width="${tagW}" height="22" rx="1.5" fill="${palette.accentFill}"/>`,
-      `<text x="${rightX + tagW / 2}" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${palette.onAccentFill}">${escapeXml(locLabel)}</text>`
-    );
-    handleX = rightX + tagW + 14;
-  }
-
-  parts.push(
-    `<text x="${handleX}" y="45" font-size="12.5" fill="${palette.secondaryText}">@${escapeXml(config.username)}</text>`
-  );
-
-  // 47x9 square matrix framed by crisp corner ticks matching rry0ku.github.io
-  const cols = 47;
-  const rows = 9;
-  const bSize = 13.5;
-  const bStep = 16.6;
-  const gridW = (cols - 1) * bStep + bSize;
-  const gridH = (rows - 1) * bStep + bSize;
-  const bannerX = rightX + 10;
-  const bannerY = 78;
+  // Right 49x11 contribution banner grid: name stays lit continuously while a luminous wave sweeps left-to-right
+  const cols = 49;
+  const rows = 11;
+  const bSize = 14;
+  const bStep = 17;
+  const bannerX = 406;
+  const bannerY = 50;
   const { mask } = buildNameGrid(config.shortName || config.username, cols, rows);
-  const nameFill = themeName === "dark" ? palette.accentFill : palette.text;
-
-  parts.push(renderMatrixCornerTicks(rightX, bannerY - 10, gridW + 20, gridH + 20, palette.controlBorder));
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const x = (bannerX + c * bStep).toFixed(1).replace(/\.0$/, "");
-      const y = (bannerY + r * bStep).toFixed(1).replace(/\.0$/, "");
-      if (mask[r][c]) {
-        const band = Math.min(23, Math.floor(c / 2));
-        parts.push(`<rect class="nm n${band}" x="${x}" y="${y}" width="${bSize}" height="${bSize}" rx="1.4" fill="${nameFill}"/>`);
+      const x = bannerX + c * bStep;
+      const y = bannerY + r * bStep;
+      const isName = mask[r][c];
+      if (isName) {
+        parts.push(
+          `<rect class="sq nm c${c}" x="${x}" y="${y}" width="${bSize}" height="${bSize}" rx="3" fill="${palette.squares[4]}"/>`
+        );
       } else {
-        parts.push(`<rect x="${x}" y="${y}" width="${bSize}" height="${bSize}" rx="1.4" fill="${palette.squares[0]}"/>`);
+        const rnd = seededCellNoise(r, c);
+        const cls = rnd > 0 ? `sq bg${rnd} c${c}` : "";
+        parts.push(
+          `<rect${cls ? ` class="${cls}"` : ""} x="${x}" y="${y}" width="${bSize}" height="${bSize}" rx="3" fill="${palette.squares[0]}"/>`
+        );
       }
     }
   }
 
-  const roleLines = wrapLines(config.role, 72, 2);
+  const roleLines = wrapLines(config.role, 74, 2);
   roleLines.forEach((line, idx) => {
     parts.push(
-      `<text x="${rightX}" y="${288 + idx * 25}" font-size="15.5" fill="${palette.text}">${escapeXml(line)}</text>`
+      `<text x="${bannerX}" y="${280 + idx * 26}" font-size="16" font-weight="400" fill="${palette.text}">${escapeXml(line)}</text>`
     );
   });
 
-  // Calm single-pass illumination of the pixel name on load; zero endless clearing or bouncing
+  const locY = 280 + roleLines.length * 26 + 22;
+  if (config.location) {
+    parts.push(
+      `<g>`,
+      `<g class="sq pin">`,
+      `<rect x="${bannerX}" y="${locY - 12}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `<rect x="${bannerX + 5}" y="${locY - 12}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `<rect x="${bannerX + 10}" y="${locY - 12}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `<rect x="${bannerX}" y="${locY - 7}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `<rect x="${bannerX + 10}" y="${locY - 7}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `<rect x="${bannerX + 5}" y="${locY - 2}" width="4" height="4" rx="0.8" fill="${palette.accent}"/>`,
+      `</g>`,
+      `<text x="${bannerX + 24}" y="${locY}" font-size="14" font-weight="700" fill="${palette.accent}">${escapeXml(config.location)}</text>`,
+      `<text x="${bannerX + 24 + config.location.length * 8.8 + 18}" y="${locY}" font-size="14" fill="${palette.secondaryText}">@${escapeXml(config.username)}</text>`,
+      `</g>`
+    );
+  }
+
+  parts.push(renderCornerPixels(1220, 22, palette));
+
+  const sweepColor = themeName === "dark" ? "#F2FFB0" : "#7DA800";
   const animCss = [
-    `@keyframes nameReveal{0%{opacity:.18}100%{opacity:1}}`,
-    `.nm{animation:nameReveal .55s ease-out 1 backwards;}`,
-    buildDelayClasses("n", 24, 0.022)
+    `@keyframes avFgWave{0%,44%,100%{transform:scale(1)}18%{transform:scale(1.14);fill:${sweepColor}}}`,
+    `.av-fg{animation:avFgWave 5.6s ease-in-out infinite;}`,
+    `@keyframes avBgBreath{0%,50%,100%{opacity:.78}22%{opacity:1}}`,
+    `.av-bg{animation:avBgBreath 5.6s ease-in-out infinite;}`,
+    buildDelayClasses("a", 27, 0.065),
+    `@keyframes nmSweep{0%,46%,100%{transform:scale(1);fill:${palette.squares[4]}}20%{transform:scale(1.14);fill:${sweepColor}}}`,
+    `.nm{animation:nmSweep 4.8s ease-in-out infinite;}`,
+    `@keyframes bgTwinkle1{0%,55%,100%{fill:${palette.squares[0]}}26%{fill:${palette.squares[1]}}}`,
+    `.bg1{animation:bgTwinkle1 6.4s ease-in-out infinite;}`,
+    `@keyframes bgTwinkle2{0%,60%,100%{fill:${palette.squares[0]}}32%{fill:${palette.squares[2]};opacity:.65}}`,
+    `.bg2{animation:bgTwinkle2 7.6s ease-in-out infinite;}`,
+    buildDelayClasses("c", cols, 0.048),
+    `@keyframes pinPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}`,
+    `.pin{animation:pinPulse 3.2s ease-in-out infinite;}`
   ].join("");
 
   return assembleSvg({
@@ -176,18 +198,16 @@ async function renderStackCard(config, palette) {
   const tools = (config.stack || []).slice(0, 16);
   const cols = 8;
   const rows = Math.max(1, Math.ceil(tools.length / cols));
-  const tileSize = 134;
+  const tileSize = 136;
   const gap = 16;
-  const headerH = 50;
-  const startY = headerH + 22;
+  const startY = 68;
   const width = 1280;
-  const height = startY + rows * tileSize + (rows - 1) * gap + 24;
+  const height = startY + rows * tileSize + (rows - 1) * gap + 34;
 
   const parts = [
-    `<text x="36" y="30" font-size="12" fill="${palette.secondaryText}">01</text>`,
-    `<text x="64" y="30" font-size="13.5" font-weight="700" fill="${palette.text}">Stack &amp; Tooling</text>`,
-    `<text x="1244" y="30" text-anchor="end" font-size="12" fill="${palette.secondaryText}">${tools.length} tools</text>`,
-    `<line x1="1" y1="${headerH}" x2="${width - 1}" y2="${headerH}" stroke="${palette.border}" stroke-width="1"/>`
+    renderCornerPixels(40, 24, palette, 5, 2),
+    `<text x="64" y="37" font-size="15.5" font-weight="700" fill="${palette.text}">Stack &amp; Tooling</text>`,
+    `<text x="1240" y="37" text-anchor="end" font-size="12.5" fill="${palette.secondaryText}">${tools.length} tools</text>`
   ];
 
   for (let r = 0; r < rows; r++) {
@@ -201,22 +221,29 @@ async function renderStackCard(config, palette) {
       const y = startY + r * (tileSize + gap);
       const cx = x + tileSize / 2;
       const cy = y + tileSize / 2;
-      const iconSvg = renderIconMarkup(tool, palette.text, 34);
+      const half = tileSize / 2;
+      const iconSvg = renderIconMarkup(tool, palette.accent, 38);
 
       parts.push(
-        `<g class="st-tile t${Math.min(15, idx)}">`,
-        `<rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" rx="2" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1"/>`,
-        `<g transform="translate(${cx - 17},${cy - 31})">${iconSvg}</g>`,
-        `<text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="12" font-weight="700" fill="${palette.secondaryText}">${escapeXml(tool)}</text>`,
+        `<g transform="translate(${cx},${cy})">`,
+        `<g class="tile t${idx}">`,
+        `<rect x="${-half}" y="${-half}" width="${tileSize}" height="${tileSize}" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1.2"/>`,
+        `<rect class="sq tdot t${idx}" x="${half - 14}" y="${-half + 8}" width="6" height="6" rx="1.4" fill="${palette.squares[idx % 2 === 0 ? 4 : 2]}"/>`,
+        `<g transform="translate(-19,-35)">${iconSvg}</g>`,
+        `<text x="0" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="${palette.text}">${escapeXml(tool)}</text>`,
+        `</g>`,
         `</g>`
       );
     });
   }
 
+  // Continuous gentle wave cascade across all tiles without hiding or flipping out
   const animCss = [
-    `@keyframes calmFade{0%{opacity:0}100%{opacity:1}}`,
-    `.st-tile{animation:calmFade .38s ease-out 1 backwards;}`,
-    buildDelayClasses("t", Math.min(16, tools.length), 0.025)
+    `@keyframes tileFloat{0%,38%,100%{transform:translateY(0) scale(1)}16%{transform:translateY(-4px) scale(1.028)}}`,
+    `.tile{animation:tileFloat 6.2s ease-in-out infinite;}`,
+    `@keyframes dotPulse{0%,38%,100%{transform:scale(1);fill:${palette.squares[2]}}16%{transform:scale(1.32);fill:${palette.accentStrong}}}`,
+    `.tdot{animation:dotPulse 6.2s ease-in-out infinite;}`,
+    buildDelayClasses("t", tools.length, 0.22)
   ].join("");
 
   return assembleSvg({
@@ -231,8 +258,7 @@ async function renderStackCard(config, palette) {
 
 async function renderStatsCard(config, ghData, palette) {
   const width = 630;
-  const height = 328;
-  const headerH = 48;
+  const height = 344;
   const items = [
     { label: "Commits", value: ghData.stats.commits || 0 },
     { label: "PRs", value: ghData.stats.prs || 0 },
@@ -242,21 +268,20 @@ async function renderStatsCard(config, ghData, palette) {
   ];
 
   const maxVal = Math.max(10, ...items.map((i) => i.value));
-  const maxRows = 9;
-  const cellSize = 13.5;
-  const cellStep = 16.5;
-  const baseBottomY = 266;
+  const maxRows = 10;
+  const cellSize = 14;
+  const cellStep = 17;
+  const baseBottomY = 278;
 
   const parts = [
-    `<text x="28" y="29" font-size="12" fill="${palette.secondaryText}">02</text>`,
-    `<text x="54" y="29" font-size="13.5" font-weight="700" fill="${palette.text}">Activity</text>`,
-    ghData.isSample ? renderSampleLabel(602, 29, palette) : "",
-    `<line x1="1" y1="${headerH}" x2="${width - 1}" y2="${headerH}" stroke="${palette.border}" stroke-width="1"/>`,
-    `<line x1="28" y1="${baseBottomY + 6}" x2="602" y2="${baseBottomY + 6}" stroke="${palette.border}" stroke-width="1"/>`
+    renderCornerPixels(32, 24, palette, 5, 2),
+    `<text x="56" y="37" font-size="15.5" font-weight="700" fill="${palette.text}">GitHub Activity</text>`,
+    ghData.isSample ? renderSampleBadge(598, 36, palette) : "",
+    `<line x1="36" y1="${baseBottomY + 8}" x2="594" y2="${baseBottomY + 8}" stroke="${palette.border}" stroke-width="1"/>`
   ];
 
   items.forEach((item, colIdx) => {
-    const centerX = 91 + colIdx * 112;
+    const centerX = 95 + colIdx * 110;
     const towerLeft = centerX - (3 * cellStep - 3) / 2;
     let filledRows = 0;
     if (item.value === 1) {
@@ -272,42 +297,37 @@ async function renderStatsCard(config, ghData, palette) {
       const rowY = baseBottomY - (r + 1) * cellStep + 3;
       for (let bx = 0; bx < 3; bx++) {
         parts.push(
-          `<rect x="${(towerLeft + bx * cellStep).toFixed(1)}" y="${rowY.toFixed(1)}" width="${cellSize}" height="${cellSize}" rx="1.2" fill="${palette.squares[0]}"/>`
+          `<rect x="${towerLeft + bx * cellStep}" y="${rowY}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${palette.squares[0]}" opacity="0.55"/>`
         );
       }
     }
 
-    const isPrimary = colIdx === 0;
     for (let r = 0; r < filledRows; r++) {
       const rowY = baseBottomY - (r + 1) * cellStep + 3;
-      // Restraint: only the top cap row (or primary Commits tower cap) uses the chartreuse accent
-      const isCap = r === filledRows - 1;
-      const fill = isPrimary && r >= filledRows - 2
-        ? palette.squares[4]
-        : isCap
-          ? palette.squares[4]
-          : palette.squares[2];
-
-      parts.push(`<g class="tw c${colIdx}">`);
+      const shadeIdx = r >= filledRows - 2 ? 4 : r >= Math.floor(filledRows / 2) ? 3 : 2;
+      const delayIdx = Math.min(19, colIdx * 2 + r);
       for (let bx = 0; bx < 3; bx++) {
         parts.push(
-          `<rect x="${(towerLeft + bx * cellStep).toFixed(1)}" y="${rowY.toFixed(1)}" width="${cellSize}" height="${cellSize}" rx="1.2" fill="${fill}"/>`
+          `<rect class="sq blk b${delayIdx}" x="${towerLeft + bx * cellStep}" y="${rowY}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${palette.squares[shadeIdx]}"/>`
         );
       }
-      parts.push(`</g>`);
     }
 
     const numY = baseBottomY - filledRows * cellStep - 8;
+    const numIdx = Math.min(19, colIdx * 2 + filledRows);
     parts.push(
-      `<text class="tw c${colIdx}" x="${centerX}" y="${numY.toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="${palette.text}">${item.value.toLocaleString("en-US")}</text>`,
-      `<text x="${centerX}" y="296" text-anchor="middle" font-size="12" fill="${palette.secondaryText}">${item.label}</text>`
+      `<text class="num b${numIdx}" x="${centerX}" y="${numY}" text-anchor="middle" font-size="14.5" font-weight="700" fill="${palette.accent}">${item.value.toLocaleString("en-US")}</text>`,
+      `<text x="${centerX}" y="310" text-anchor="middle" font-size="12.5" fill="${palette.secondaryText}">${item.label}</text>`
     );
   });
 
+  // Continuous upward pulse along the stacked blocks without ever dropping opacity to zero
   const animCss = [
-    `@keyframes calmRise{0%{opacity:0}100%{opacity:1}}`,
-    `.tw{animation:calmRise .45s ease-out 1 backwards;}`,
-    buildDelayClasses("c", 5, 0.06)
+    `@keyframes blkWave{0%,42%,100%{transform:scale(1);opacity:.9}18%{transform:scale(1.11);opacity:1}}`,
+    `.blk{animation:blkWave 4.6s ease-in-out infinite;}`,
+    `@keyframes numLift{0%,42%,100%{transform:translateY(0)}18%{transform:translateY(-3px)}}`,
+    `.num{animation:numLift 4.6s ease-in-out infinite;}`,
+    buildDelayClasses("b", 20, 0.11)
   ].join("");
 
   const sampleNote = ghData.isSample ? " (Sample data)" : "";
@@ -359,8 +379,7 @@ function allocateHundredSquares(rawLanguages) {
 
 async function renderLanguagesCard(config, ghData, palette) {
   const width = 630;
-  const height = 328;
-  const headerH = 48;
+  const height = 344;
   const entries = allocateHundredSquares(ghData.languages || []);
 
   const squareOwners = [];
@@ -370,16 +389,15 @@ async function renderLanguagesCard(config, ghData, palette) {
     }
   });
 
-  const gridX = 28;
-  const gridY = 72;
-  const sqSize = 18.5;
-  const sqStep = 22.8;
+  const gridX = 36;
+  const gridY = 74;
+  const sqSize = 19;
+  const sqStep = 23.4;
 
   const parts = [
-    `<text x="28" y="29" font-size="12" fill="${palette.secondaryText}">03</text>`,
-    `<text x="54" y="29" font-size="13.5" font-weight="700" fill="${palette.text}">Languages</text>`,
-    ghData.isSample ? renderSampleLabel(602, 29, palette) : "",
-    `<line x1="1" y1="${headerH}" x2="${width - 1}" y2="${headerH}" stroke="${palette.border}" stroke-width="1"/>`
+    renderCornerPixels(32, 24, palette, 5, 2),
+    `<text x="56" y="37" font-size="15.5" font-weight="700" fill="${palette.text}">Languages (1 sq = 1%)</text>`,
+    ghData.isSample ? renderSampleBadge(598, 36, palette) : ""
   ];
 
   for (let idx = 0; idx < 100; idx++) {
@@ -389,28 +407,37 @@ async function renderLanguagesCard(config, ghData, palette) {
     const y = (gridY + r * sqStep).toFixed(1).replace(/\.0$/, "");
     const langIdx = squareOwners[idx] ?? 0;
     const fill = palette.languagePalette[langIdx % palette.languagePalette.length];
-    parts.push(`<rect class="lg-sq l${r}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="1.4" fill="${fill}"/>`);
+    const diagBand = r + c;
+    parts.push(
+      `<rect class="sq lsq l${diagBand}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="3.5" fill="${fill}"/>`
+    );
   }
 
-  const legX = 286;
-  const legStartY = 90;
-  const legRowH = 40;
+  const legX = 296;
+  const legStartY = 85;
+  const legRowH = entries.length > 5 ? 36 : 38;
 
   entries.forEach((entry, idx) => {
     const y = legStartY + idx * legRowH;
     const fill = palette.languagePalette[idx % palette.languagePalette.length];
     parts.push(
-      `<rect x="${legX}" y="${y - 11}" width="13" height="13" rx="1.2" fill="${fill}"/>`,
-      `<text x="${legX + 24}" y="${y}" font-size="13.5" fill="${palette.text}">${escapeXml(entry.name)}</text>`,
-      `<text x="602" y="${y}" text-anchor="end" font-size="13.5" font-weight="700" fill="${palette.text}">${entry.percent}%</text>`,
-      `<line x1="${legX}" y1="${y + 14}" x2="602" y2="${y + 14}" stroke="${palette.border}" stroke-width="1"/>`
+      `<g>`,
+      `<rect class="sq lsw lg${idx}" x="${legX}" y="${y - 12}" width="15" height="15" rx="3" fill="${fill}"/>`,
+      `<text x="${legX + 26}" y="${y}" font-size="14" font-weight="700" fill="${palette.text}">${escapeXml(entry.name)}</text>`,
+      `<text x="594" y="${y}" text-anchor="end" font-size="14" font-weight="700" fill="${palette.accent}">${entry.percent}%</text>`,
+      `<line x1="${legX}" y1="${y + 12}" x2="594" y2="${y + 12}" stroke="${palette.border}" stroke-width="1"/>`,
+      `</g>`
     );
   });
 
+  // Continuous diagonal ripple wave across all 100 percentage squares without clearing
   const animCss = [
-    `@keyframes langIn{0%{opacity:.15}100%{opacity:1}}`,
-    `.lg-sq{animation:langIn .45s ease-out 1 backwards;}`,
-    buildDelayClasses("l", 10, 0.03)
+    `@keyframes langWave{0%,44%,100%{transform:scale(1);opacity:.9}20%{transform:scale(1.1);opacity:1}}`,
+    `.lsq{animation:langWave 5.2s ease-in-out infinite;}`,
+    buildDelayClasses("l", 19, 0.12),
+    `@keyframes swWave{0%,45%,100%{transform:scale(1)}20%{transform:scale(1.16)}}`,
+    `.lsw{animation:swWave 5.2s ease-in-out infinite;}`,
+    buildDelayClasses("lg", entries.length, 0.35)
   ].join("");
 
   const sampleNote = ghData.isSample ? " (Sample data)" : "";
@@ -426,23 +453,19 @@ async function renderLanguagesCard(config, ghData, palette) {
 
 async function renderStreakCard(config, ghData, palette) {
   const width = 1280;
-  const height = 264;
-  const headerH = 48;
+  const height = 296;
   const weeks = (ghData.calendar?.weeks || []).slice(-53);
   const streakInfo = computeStreaks({ weeks });
 
-  const graphX = 36;
-  const graphY = 90;
-  const sqSize = 11.4;
-  const sqStep = 14.3;
-  const panelX = 836;
+  const graphX = 42;
+  const graphY = 98;
+  const sqSize = 11.5;
+  const sqStep = 14.4;
 
   const parts = [
-    `<text x="36" y="29" font-size="12" fill="${palette.secondaryText}">04</text>`,
-    `<text x="64" y="29" font-size="13.5" font-weight="700" fill="${palette.text}">Contributions &amp; Streak</text>`,
-    ghData.isSample ? renderSampleLabel(1244, 29, palette) : "",
-    `<line x1="1" y1="${headerH}" x2="${width - 1}" y2="${headerH}" stroke="${palette.border}" stroke-width="1"/>`,
-    `<line x1="${panelX}" y1="${headerH}" x2="${panelX}" y2="${height - 1}" stroke="${palette.border}" stroke-width="1"/>`
+    renderCornerPixels(40, 24, palette, 5, 2),
+    `<text x="64" y="37" font-size="15.5" font-weight="700" fill="${palette.text}">Contribution Graph &amp; Longest Streak</text>`,
+    ghData.isSample ? renderSampleBadge(1240, 36, palette) : ""
   ];
 
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -455,7 +478,7 @@ async function renderStreakCard(config, ghData, palette) {
     const m = Number(firstDay.date.slice(5, 7)) - 1;
     const x = graphX + wIdx * sqStep;
     if (m !== lastMonth && x - lastLabelX >= 34) {
-      parts.push(`<text x="${x.toFixed(1)}" y="${graphY - 11}" font-size="11" fill="${palette.secondaryText}">${monthNames[m]}</text>`);
+      parts.push(`<text x="${x.toFixed(1)}" y="${graphY - 12}" font-size="11" fill="${palette.secondaryText}">${monthNames[m]}</text>`);
       lastMonth = m;
       lastLabelX = x;
     }
@@ -472,34 +495,35 @@ async function renderStreakCard(config, ghData, palette) {
       const inLongest = streakInfo.longest.dates.has(day.date);
 
       if (inLongest) {
-        const sBand = Math.min(23, Math.floor((streakSeq / streakTotal) * 24));
+        const sBand = Math.min(39, Math.floor((streakSeq / streakTotal) * 40));
         streakSeq++;
         parts.push(
-          `<rect class="st-lit s${sBand}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="1.3" fill="${palette.squares[4]}"/>`
+          `<rect class="sq st-day s${sBand}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.3" fill="${palette.squares[4]}" stroke="${palette.accentStrong}" stroke-width="1"/>`
         );
       } else {
         const baseLvl = day.level === 0 ? 0 : Math.min(3, day.level);
         parts.push(
-          `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="1.3" fill="${palette.squares[baseLvl]}"/>`
+          `<rect class="yr-day w${Math.floor(wIdx / 2)}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.3" fill="${palette.squares[baseLvl]}"/>`
         );
       }
     }
   });
 
-  const legY = 222;
-  parts.push(`<text x="${graphX}" y="${legY}" font-size="11" fill="${palette.secondaryText}">Less</text>`);
-  for (let i = 0; i < 4; i++) {
-    parts.push(`<rect x="${graphX + 36 + i * 15}" y="${legY - 9.5}" width="11" height="11" rx="1.2" fill="${palette.squares[i]}"/>`);
+  const legY = 236;
+  parts.push(`<text x="${graphX}" y="${legY}" font-size="11.5" fill="${palette.secondaryText}">Less</text>`);
+  for (let i = 0; i < 5; i++) {
+    parts.push(
+      `<rect x="${graphX + 36 + i * 16}" y="${legY - 10}" width="11.5" height="11.5" rx="2.2" fill="${palette.squares[i]}"/>`
+    );
   }
   parts.push(
-    `<text x="${graphX + 102}" y="${legY}" font-size="11" fill="${palette.secondaryText}">More</text>`,
-    `<rect x="${graphX + 158}" y="${legY - 9.5}" width="11" height="11" rx="1.2" fill="${palette.squares[4]}"/>`,
-    `<text x="${graphX + 176}" y="${legY}" font-size="11" fill="${palette.text}">Longest streak (${streakInfo.longest.count} days)</text>`
+    `<text x="${graphX + 122}" y="${legY}" font-size="11.5" fill="${palette.secondaryText}">More</text>`,
+    `<rect class="sq st-leg" x="${graphX + 186}" y="${legY - 10}" width="11.5" height="11.5" rx="2.2" fill="${palette.squares[4]}" stroke="${palette.accentStrong}" stroke-width="1"/>`,
+    `<text x="${graphX + 204}" y="${legY}" font-size="11.5" fill="${palette.text}">Longest streak (${streakInfo.longest.count} days)</text>`
   );
 
-  // Structural hairline-divided metrics on the right without nested card boxes
-  const midY = 152;
-  const splitX = panelX + (width - panelX) / 2;
+  const panelX = 838;
+  const panelW = 402;
   const totalSpan =
     streakInfo.firstDate && streakInfo.lastDate
       ? `${formatShortDate(streakInfo.firstDate)} - ${formatShortDate(streakInfo.lastDate)}`
@@ -514,24 +538,35 @@ async function renderStreakCard(config, ghData, palette) {
       : "No active run";
 
   parts.push(
-    `<line x1="${panelX}" y1="${midY}" x2="${width - 1}" y2="${midY}" stroke="${palette.border}" stroke-width="1"/>`,
-    `<line x1="${splitX}" y1="${midY}" x2="${splitX}" y2="${height - 1}" stroke="${palette.border}" stroke-width="1"/>`,
-    `<text x="${panelX + 26}" y="80" font-size="11.5" fill="${palette.secondaryText}">Total contributions</text>`,
-    `<text x="${panelX + 26}" y="118" font-size="28" font-weight="700" fill="${palette.text}">${(ghData.calendar?.totalContributions || 0).toLocaleString("en-US")}</text>`,
-    `<text x="${width - 26}" y="118" text-anchor="end" font-size="11" fill="${palette.secondaryText}">${escapeXml(totalSpan)}</text>`,
-    `<text x="${panelX + 26}" y="182" font-size="11.5" fill="${palette.secondaryText}">Current streak</text>`,
-    `<text x="${panelX + 26}" y="216" font-size="23" font-weight="700" fill="${palette.text}">${streakInfo.current.count}d</text>`,
-    `<text x="${panelX + 26}" y="240" font-size="11" fill="${palette.secondaryText}">${escapeXml(currentSpan)}</text>`,
-    `<text x="${splitX + 26}" y="182" font-size="11.5" fill="${palette.secondaryText}">Longest streak</text>`,
-    `<text x="${splitX + 26}" y="216" font-size="23" font-weight="700" fill="${palette.accent}">${streakInfo.longest.count}d</text>`,
-    `<text x="${splitX + 26}" y="240" font-size="11" fill="${palette.accent}">${escapeXml(longestSpan)}</text>`
+    `<rect x="${panelX}" y="68" width="${panelW}" height="192" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1.2"/>`,
+    `<line x1="${panelX}" y1="158" x2="${panelX + panelW}" y2="158" stroke="${palette.border}" stroke-width="1"/>`,
+    `<line x1="${panelX + panelW / 2}" y1="158" x2="${panelX + panelW / 2}" y2="260" stroke="${palette.border}" stroke-width="1"/>`,
+    `<g>`,
+    `<text x="${panelX + 22}" y="96" font-size="12" fill="${palette.secondaryText}">Total Contributions</text>`,
+    `<text x="${panelX + 22}" y="128" font-size="26" font-weight="700" fill="${palette.text}">${(ghData.calendar?.totalContributions || 0).toLocaleString("en-US")}</text>`,
+    `<text x="${panelX + panelW - 20}" y="126" text-anchor="end" font-size="11.5" fill="${palette.secondaryText}">${escapeXml(totalSpan)}</text>`,
+    `</g>`,
+    `<g>`,
+    `<text x="${panelX + 22}" y="184" font-size="12" fill="${palette.secondaryText}">Current Streak</text>`,
+    `<text x="${panelX + 22}" y="216" font-size="22" font-weight="700" fill="${palette.text}">${streakInfo.current.count}d</text>`,
+    `<text x="${panelX + 22}" y="242" font-size="11.5" fill="${palette.secondaryText}">${escapeXml(currentSpan)}</text>`,
+    `</g>`,
+    `<g>`,
+    `<text x="${panelX + panelW / 2 + 22}" y="184" font-size="12" fill="${palette.secondaryText}">Longest Streak</text>`,
+    `<text x="${panelX + panelW / 2 + 22}" y="216" font-size="22" font-weight="700" fill="${palette.accent}">${streakInfo.longest.count}d</text>`,
+    `<text x="${panelX + panelW / 2 + 22}" y="242" font-size="11.5" fill="${palette.accent}">${escapeXml(longestSpan)}</text>`,
+    `</g>`
   );
 
-  // Single calm day-by-day illumination of the longest streak on load
+  const sweepColor = palette.accentStrong || palette.squares[4];
+  // Continuous day-by-day light wave chasing along the longest streak while the full year graph breathes
   const animCss = [
-    `@keyframes streakSettle{0%{fill:${palette.squares[2]};opacity:.5}100%{fill:${palette.squares[4]};opacity:1}}`,
-    `.st-lit{animation:streakSettle .5s ease-out 1 backwards;}`,
-    buildDelayClasses("s", 24, 0.025, 0.1)
+    `@keyframes yrBreath{0%,50%,100%{opacity:.85}24%{opacity:1}}`,
+    `.yr-day{animation:yrBreath 6.4s ease-in-out infinite;}`,
+    buildDelayClasses("w", 27, 0.08),
+    `@keyframes streakChase{0%,44%,100%{transform:scale(1);fill:${palette.squares[4]}}18%{transform:scale(1.24);fill:${sweepColor}}}`,
+    `.st-day,.st-leg{animation:streakChase 4.8s ease-in-out infinite;}`,
+    buildDelayClasses("s", 40, 0.055)
   ].join("");
 
   const sampleNote = ghData.isSample ? " (Sample data)" : "";
@@ -547,50 +582,107 @@ async function renderStreakCard(config, ghData, palette) {
 
 async function renderProjectsHeadingCard(config, palette) {
   const width = 1280;
-  const height = 52;
+  const height = 74;
   const count = (config.projects || []).length;
   const parts = [
-    `<text x="36" y="31" font-size="12" fill="${palette.secondaryText}">05</text>`,
-    `<text x="64" y="31" font-size="13.5" font-weight="700" fill="${palette.text}">Selected Repositories</text>`,
-    `<line x1="266" y1="26" x2="1196" y2="26" stroke="${palette.border}" stroke-width="1"/>`,
-    `<text x="1244" y="31" text-anchor="end" font-size="12" fill="${palette.secondaryText}">0${count}</text>`
+    renderCornerPixels(36, 29, palette, 6, 2),
+    `<text x="64" y="43" font-size="16.5" font-weight="700" fill="${palette.text}">Featured Repositories</text>`
   ];
+
+  const trackStart = 310;
+  const trackEnd = 1090;
+  let sqIdx = 0;
+  for (let x = trackStart; x <= trackEnd; x += 16) {
+    const shade = sqIdx % 7 === 0 ? palette.squares[3] : palette.squares[1];
+    parts.push(`<rect class="sq tk k${sqIdx % 25}" x="${x}" y="34" width="6" height="6" rx="1.2" fill="${shade}"/>`);
+    sqIdx++;
+  }
+
+  parts.push(
+    `<text x="1244" y="43" text-anchor="end" font-size="13" fill="${palette.secondaryText}">0${count} repositories</text>`
+  );
+
+  // Continuous light pulse running left-to-right across the dotted square track
+  const animCss = [
+    `@keyframes trackPulse{0%,45%,100%{transform:scale(1);opacity:.65}18%{transform:scale(1.38);opacity:1;fill:${palette.squares[4]}}}`,
+    `.tk{animation:trackPulse 4.2s ease-in-out infinite;}`,
+    buildDelayClasses("k", 25, 0.09)
+  ].join("");
 
   return assembleSvg({
     width,
     height,
-    title: "Selected Repositories",
+    title: "Featured Repositories",
     palette,
+    animCss,
     body: parts.join("")
   });
 }
 
-async function renderProjectCard(project, palette) {
+async function renderProjectCard(project, index, palette) {
   const width = 630;
-  const height = 188;
+  const height = 208;
   const [owner, repoName] = project.name.includes("/") ? project.name.split("/") : ["", project.name];
   const descLines = wrapLines(project.description, 56, 2);
-  const tags = (project.tags || []).slice(0, 3).join(" / ");
+  const tags = (project.tags || []).slice(0, 3);
 
   const parts = [
-    `<text x="28" y="40" font-size="16" font-weight="700" fill="${palette.text}">`,
+    `<g>`,
+    `<rect class="sq pg0" x="32" y="29" width="6" height="6" rx="1.2" fill="${palette.accent}"/>`,
+    `<rect class="sq pg1" x="40" y="29" width="6" height="6" rx="1.2" fill="${palette.squares[2]}"/>`,
+    `<rect class="sq pg2" x="32" y="37" width="6" height="6" rx="1.2" fill="${palette.squares[3]}"/>`,
+    `<rect class="sq pg3" x="40" y="37" width="6" height="6" rx="1.2" fill="${palette.accent}"/>`,
+    `<text x="58" y="42" font-size="16.5" font-weight="700" fill="${palette.text}">`,
     owner ? `<tspan fill="${palette.secondaryText}" font-weight="400">${escapeXml(owner)}/</tspan>` : "",
     `<tspan fill="${palette.text}">${escapeXml(repoName)}</tspan>`,
-    `</text>`
+    `</text>`,
+    `</g>`,
+    renderCornerPixels(580, 28, palette, 5, 2)
   ];
 
   descLines.forEach((line, idx) => {
     parts.push(
-      `<text x="28" y="${76 + idx * 22}" font-size="13" fill="${palette.secondaryText}">${escapeXml(line)}</text>`
+      `<text x="32" y="${84 + idx * 23}" font-size="13.5" fill="${palette.secondaryText}">${escapeXml(line)}</text>`
     );
   });
 
+  const bottomY = 172;
   parts.push(
-    `<line x1="1" y1="138" x2="${width - 1}" y2="138" stroke="${palette.border}" stroke-width="1"/>`,
-    `<rect x="28" y="157" width="9" height="9" rx="1" fill="${palette.squares[4]}"/>`,
-    `<text x="45" y="166" font-size="12.5" font-weight="700" fill="${palette.text}">${escapeXml(project.language)}</text>`,
-    `<text x="602" y="166" text-anchor="end" font-size="12" fill="${palette.secondaryText}">${escapeXml(tags)}</text>`
+    `<g>`,
+    `<rect class="sq ldot" x="32" y="${bottomY - 11}" width="12" height="12" rx="2.5" fill="${palette.accent}"/>`,
+    `<text x="52" y="${bottomY}" font-size="13" font-weight="700" fill="${palette.text}">${escapeXml(project.language)}</text>`,
+    `</g>`
   );
+
+  let cursorRight = 598;
+  for (let i = tags.length - 1; i >= 0; i--) {
+    const tag = tags[i];
+    const pillW = Math.round(tag.length * 7.8 + 22);
+    const x = cursorRight - pillW;
+    parts.push(
+      `<g class="ptag pt${i}">`,
+      `<rect x="${x}" y="${bottomY - 16}" width="${pillW}" height="24" rx="4" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1"/>`,
+      `<text x="${x + pillW / 2}" y="${bottomY}" text-anchor="middle" font-size="11.5" fill="${palette.secondaryText}">${escapeXml(tag)}</text>`,
+      `</g>`
+    );
+    cursorRight = x - 8;
+  }
+
+  const baseDelay = index * 0.35;
+  const animCss = [
+    `@keyframes pgShimmer{0%,50%,100%{transform:scale(1);opacity:.85}22%{transform:scale(1.25);opacity:1}}`,
+    `.pg0,.pg1,.pg2,.pg3,.ldot{animation:pgShimmer 4.8s ease-in-out infinite;}`,
+    `.pg0{animation-delay:${baseDelay.toFixed(2)}s}`,
+    `.pg1{animation-delay:${(baseDelay + 0.15).toFixed(2)}s}`,
+    `.pg2{animation-delay:${(baseDelay + 0.3).toFixed(2)}s}`,
+    `.pg3{animation-delay:${(baseDelay + 0.45).toFixed(2)}s}`,
+    `.ldot{animation-delay:${(baseDelay + 0.6).toFixed(2)}s}`,
+    `@keyframes tagFloat{0%,50%,100%{transform:translateY(0)}22%{transform:translateY(-2px)}}`,
+    `.ptag{animation:tagFloat 4.8s ease-in-out infinite;}`,
+    `.pt0{animation-delay:${(baseDelay + 0.5).toFixed(2)}s}`,
+    `.pt1{animation-delay:${(baseDelay + 0.65).toFixed(2)}s}`,
+    `.pt2{animation-delay:${(baseDelay + 0.8).toFixed(2)}s}`
+  ].join("");
 
   return assembleSvg({
     width,
@@ -598,21 +690,30 @@ async function renderProjectCard(project, palette) {
     title: `${project.name}: ${project.description}`,
     palette,
     borderColor: palette.controlBorder,
+    animCss,
     body: parts.join("")
   });
 }
 
-async function renderLinkCard(link, palette) {
+async function renderLinkCard(link, index, palette) {
   const width = 300;
-  const height = 78;
-  const iconSvg = renderIconMarkup(link.icon || link.label, palette.text, 22);
+  const height = 92;
+  const iconSvg = renderIconMarkup(link.icon || link.label, palette.accent, 24);
 
   const parts = [
-    `<g transform="translate(22,28)">${iconSvg}</g>`,
-    `<line x1="62" y1="16" x2="62" y2="62" stroke="${palette.border}" stroke-width="1"/>`,
-    `<text x="78" y="36" font-size="15" font-weight="700" fill="${palette.text}">${escapeXml(link.label)}</text>`,
-    `<text x="78" y="56" font-size="11.5" fill="${palette.secondaryText}">${escapeXml(link.sublabel || "")}</text>`
+    `<g>`,
+    `<g transform="translate(44,46)"><g class="ibadge"><rect x="-26" y="-26" width="52" height="52" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1"/><g transform="translate(-12,-12)">${iconSvg}</g></g></g>`,
+    `<text x="84" y="43" font-size="16.5" font-weight="700" fill="${palette.text}">${escapeXml(link.label)}</text>`,
+    `<text x="84" y="65" font-size="12.5" fill="${palette.secondaryText}">${escapeXml(link.sublabel || "")}</text>`,
+    renderCornerPixels(270, 16, palette, 5, 2),
+    `</g>`
   ];
+
+  const delay = (index * 0.35).toFixed(2);
+  const animCss = [
+    `@keyframes badgeBob{0%,48%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(-2.5px) scale(1.05)}}`,
+    `.ibadge{animation:badgeBob 4.6s ease-in-out infinite;animation-delay:${delay}s;}`
+  ].join("");
 
   return assembleSvg({
     width,
@@ -620,6 +721,7 @@ async function renderLinkCard(link, palette) {
     title: `${link.label} (${link.sublabel || link.url})`,
     palette,
     borderColor: palette.controlBorder,
+    animCss,
     body: parts.join("")
   });
 }
@@ -649,7 +751,7 @@ function buildReadme(config, ghData) {
       `</p>`
     ].join("\n"),
     `<p align="center">\n${pictureTag("streak", `${config.username} contribution calendar and longest streak${sampleSuffix}`, "100%")}\n</p>`,
-    `<p align="center">\n${pictureTag("projects-heading", "Selected repositories heading", "100%")}\n</p>`
+    `<p align="center">\n${pictureTag("projects-heading", "Featured repositories heading", "100%")}\n</p>`
   ];
 
   for (let i = 0; i < projects.length; i += 2) {
@@ -705,12 +807,12 @@ async function main() {
 
     const projects = (config.projects || []).slice(0, 4);
     for (let i = 0; i < projects.length; i++) {
-      cardEntries.push([`project-${i + 1}-${themeName}.svg`, await renderProjectCard(projects[i], palette)]);
+      cardEntries.push([`project-${i + 1}-${themeName}.svg`, await renderProjectCard(projects[i], i, palette)]);
     }
 
     const links = (config.links || []).slice(0, 4);
     for (let i = 0; i < links.length; i++) {
-      cardEntries.push([`link-${i + 1}-${themeName}.svg`, await renderLinkCard(links[i], palette)]);
+      cardEntries.push([`link-${i + 1}-${themeName}.svg`, await renderLinkCard(links[i], i, palette)]);
     }
 
     for (const [filename, content] of cardEntries) {

@@ -39,7 +39,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-heading-light.svg">
-  <img alt="Selected repositories heading" src="./profile/cards/projects-heading-light.svg" width="100%">
+  <img alt="Featured repositories heading" src="./profile/cards/projects-heading-light.svg" width="100%">
 </picture>
 </p>
 
@@ -103,7 +103,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-4-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-4-light.svg">
-  <img alt="Discord: rry0ku: rry0ku.github.io/#contact" src="./profile/cards/link-4-light.svg" width="23%">
+  <img alt="Discord: rry0ku: Say hello" src="./profile/cards/link-4-light.svg" width="23%">
 </picture>
 </a>
 </p>

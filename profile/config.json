@@ -72,39 +72,39 @@
     },
     {
       "label": "Discord: rry0ku",
-      "sublabel": "rry0ku.github.io/#contact",
+      "sublabel": "Say hello",
       "url": "https://rry0ku.github.io/#contact",
       "icon": "discord"
     }
   ],
   "colors": {
     "light": {
-      "card": "#FAFAFA",
-      "surface": "#F2F2EE",
-      "border": "#DEDED8",
-      "controlBorder": "#767670",
-      "text": "#141413",
-      "secondaryText": "#575752",
-      "accent": "#476100",
-      "accentFill": "#C6F135",
-      "onAccentFill": "#141413",
-      "squares": ["#EAEAE4", "#D4D4CC", "#B4B4AA", "#84847C", "#628500"],
-      "avatarShades": ["#DCE8B5", "#C4DC7E", "#AAD04C", "#8DB820", "#6F9608", "#517000", "#334700"],
-      "languagePalette": ["#628500", "#99C229", "#181816", "#6E6E68", "#B5B5AC", "#3D5200"]
+      "card": "#F6F8EF",
+      "surface": "#ECF1DF",
+      "border": "#CFDABD",
+      "controlBorder": "#6B7A4F",
+      "text": "#141A0B",
+      "secondaryText": "#4A5638",
+      "accent": "#486600",
+      "accentStrong": "#7DA800",
+      "onAccent": "#F6F8EF",
+      "squares": ["#E4EBD5", "#C7DF86", "#9BC838", "#6C9900", "#3D5700"],
+      "avatarShades": ["#D7E8A6", "#C1DE73", "#A8CF45", "#8BB81D", "#6E9608", "#527300", "#364D00"],
+      "languagePalette": ["#3D5700", "#6C9900", "#9BC838", "#2B3D2B", "#6D7A5C", "#B6D663"]
     },
     "dark": {
-      "card": "#121212",
-      "surface": "#181818",
-      "border": "#262626",
-      "controlBorder": "#63635E",
-      "text": "#F5F5F3",
-      "secondaryText": "#94948E",
+      "card": "#141414",
+      "surface": "#1B1E17",
+      "border": "#2A3021",
+      "controlBorder": "#6C7D4E",
+      "text": "#F4F7EC",
+      "secondaryText": "#9BA48C",
       "accent": "#C6F135",
-      "accentFill": "#C6F135",
-      "onAccentFill": "#121212",
-      "squares": ["#1C1C1C", "#2D2D2B", "#454542", "#666660", "#C6F135"],
-      "avatarShades": ["#24291A", "#39451C", "#526620", "#708E25", "#8FB82B", "#ACD930", "#C6F135"],
-      "languagePalette": ["#C6F135", "#8BB324", "#EAEAE4", "#7A7A74", "#42423E", "#5A731B"]
+      "accentStrong": "#D8F76E",
+      "onAccent": "#141414",
+      "squares": ["#1F231B", "#39471A", "#637D22", "#96BD2B", "#C6F135"],
+      "avatarShades": ["#262E19", "#3B4A1B", "#546B20", "#719125", "#8FB82A", "#ABD930", "#C6F135"],
+      "languagePalette": ["#C6F135", "#8AB825", "#E2F88E", "#55701B", "#95A383", "#3A4A1A"]
     }
   }
 }

@@ -89,6 +89,25 @@ export async function buildEmbeddedFontCss(textSamples) {
   return css;
 }
 
-export function renderSampleLabel(rightX, y, palette) {
-  return `<text x="${rightX}" y="${y}" text-anchor="end" font-family="'JBMono',monospace" font-size="11" fill="${palette.secondaryText}">Sample data</text>`;
+export function renderCornerPixels(x, y, palette, size = 6, gap = 2) {
+  const step = size + gap;
+  return [
+    `<rect class="sq cp0" x="${x}" y="${y}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[4]}"/>`,
+    `<rect class="sq cp1" x="${x + step}" y="${y}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[2]}"/>`,
+    `<rect class="sq cp2" x="${x}" y="${y + step}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[3]}"/>`,
+    `<rect class="sq cp3" x="${x + step}" y="${y + step}" width="${size}" height="${size}" rx="1.4" fill="${palette.squares[0]}"/>`
+  ].join("");
+}
+
+export function renderSampleBadge(rightX, y, palette) {
+  const w = 104;
+  const h = 24;
+  const x = rightX - w;
+  return [
+    `<g>`,
+    `<rect x="${x}" y="${y - 16}" width="${w}" height="${h}" rx="4" fill="${palette.surface}" stroke="${palette.controlBorder}" stroke-width="1"/>`,
+    `<rect x="${x + 8}" y="${y - 8}" width="7" height="7" rx="1.5" fill="${palette.accent}"/>`,
+    `<text x="${x + 21}" y="${y}" font-family="'JBMono',monospace" font-size="11" font-weight="700" fill="${palette.text}">Sample data</text>`,
+    `</g>`
+  ].join("");
 }

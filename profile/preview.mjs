@@ -40,7 +40,7 @@ function renderCardStack(theme, config, isFirstPane) {
   for (let i = 0; i < projects.length; i += 2) {
     const pair = projects.slice(i, i + 2).map((proj, offset) => {
       const idx = i + offset + 1;
-      return `<a class="card-link half" href="${escapeHtml(proj.url)}" target="_blank" rel="noopener noreferrer"><img class="svg-card" data-base="/profile/cards/project-${idx}-${theme}.svg" src="/profile/cards/project-${idx}-${theme}.svg" alt="${escapeHtml(`${proj.name}: ${proj.description} (${proj.language})`)}" width="630" height="188"${lazy}></a>`;
+      return `<a class="card-link half" href="${escapeHtml(proj.url)}" target="_blank" rel="noopener noreferrer"><img class="svg-card" data-base="/profile/cards/project-${idx}-${theme}.svg" src="/profile/cards/project-${idx}-${theme}.svg" alt="${escapeHtml(`${proj.name}: ${proj.description} (${proj.language})`)}" width="630" height="208"${lazy}></a>`;
     });
     projectRows.push(`<div class="readme-row pair-row">${pair.join("")}</div>`);
   }
@@ -48,27 +48,27 @@ function renderCardStack(theme, config, isFirstPane) {
   const linkItems = links
     .map(
       (link, i) =>
-        `<a class="card-link quarter" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"><img class="svg-card" data-base="/profile/cards/link-${i + 1}-${theme}.svg" src="/profile/cards/link-${i + 1}-${theme}.svg" alt="${escapeHtml(`${link.label}: ${link.sublabel || link.url}`)}" width="300" height="78"${lazy}></a>`
+        `<a class="card-link quarter" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"><img class="svg-card" data-base="/profile/cards/link-${i + 1}-${theme}.svg" src="/profile/cards/link-${i + 1}-${theme}.svg" alt="${escapeHtml(`${link.label}: ${link.sublabel || link.url}`)}" width="300" height="92"${lazy}></a>`
     )
     .join("");
 
   return `
     <div class="readme-body">
       <div class="readme-row">
-        <img class="svg-card full" data-base="/profile/cards/header-${theme}.svg" src="/profile/cards/header-${theme}.svg" alt="${escapeHtml(`${config.shortName || config.username}: ${config.role} (${config.location})`)}" width="1280" height="376"${heroAttr}>
+        <img class="svg-card full" data-base="/profile/cards/header-${theme}.svg" src="/profile/cards/header-${theme}.svg" alt="${escapeHtml(`${config.shortName || config.username}: ${config.role} (${config.location})`)}" width="1280" height="420"${heroAttr}>
       </div>
       <div class="readme-row">
-        <img class="svg-card full" data-base="/profile/cards/stack-${theme}.svg" src="/profile/cards/stack-${theme}.svg" alt="${escapeHtml(`${config.username} tech stack`)}" width="1280" height="376"${lazy}>
+        <img class="svg-card full" data-base="/profile/cards/stack-${theme}.svg" src="/profile/cards/stack-${theme}.svg" alt="${escapeHtml(`${config.username} tech stack`)}" width="1280" height="390"${lazy}>
       </div>
       <div class="readme-row pair-row">
-        <img class="svg-card half" data-base="/profile/cards/stats-${theme}.svg" src="/profile/cards/stats-${theme}.svg" alt="${escapeHtml(`${config.username} GitHub statistics`)}" width="630" height="328"${lazy}>
-        <img class="svg-card half" data-base="/profile/cards/languages-${theme}.svg" src="/profile/cards/languages-${theme}.svg" alt="${escapeHtml(`${config.username} programming languages`)}" width="630" height="328"${lazy}>
+        <img class="svg-card half" data-base="/profile/cards/stats-${theme}.svg" src="/profile/cards/stats-${theme}.svg" alt="${escapeHtml(`${config.username} GitHub statistics`)}" width="630" height="344"${lazy}>
+        <img class="svg-card half" data-base="/profile/cards/languages-${theme}.svg" src="/profile/cards/languages-${theme}.svg" alt="${escapeHtml(`${config.username} programming languages`)}" width="630" height="344"${lazy}>
       </div>
       <div class="readme-row">
-        <img class="svg-card full" data-base="/profile/cards/streak-${theme}.svg" src="/profile/cards/streak-${theme}.svg" alt="${escapeHtml(`${config.username} contribution calendar and longest streak`)}" width="1280" height="264"${lazy}>
+        <img class="svg-card full" data-base="/profile/cards/streak-${theme}.svg" src="/profile/cards/streak-${theme}.svg" alt="${escapeHtml(`${config.username} contribution calendar and longest streak`)}" width="1280" height="296"${lazy}>
       </div>
       <div class="readme-row">
-        <img class="svg-card full" data-base="/profile/cards/projects-heading-${theme}.svg" src="/profile/cards/projects-heading-${theme}.svg" alt="Selected repositories heading" width="1280" height="52"${lazy}>
+        <img class="svg-card full" data-base="/profile/cards/projects-heading-${theme}.svg" src="/profile/cards/projects-heading-${theme}.svg" alt="Featured repositories heading" width="1280" height="74"${lazy}>
       </div>
       ${projectRows.join("\n")}
       <div class="readme-row links-row">
@@ -87,16 +87,16 @@ async function buildPreviewHtml() {
     ? `
       <section id="pane-dark" class="gh-frame gh-dark" aria-labelledby="heading-dark">
         <div class="gh-frame-bar">
-          <h2 id="heading-dark">${escapeHtml(config.username)} / README.md (Dark, 894px)</h2>
-          <span class="canvas-tag">#0D1117</span>
+          <h2 id="heading-dark">${escapeHtml(config.username)} / README.md (Dark mode, 894px GitHub README width)</h2>
+          <span class="canvas-tag">#0D1117 canvas</span>
         </div>
         ${renderCardStack("dark", config, true)}
       </section>
 
       <section id="pane-light" class="gh-frame gh-light" aria-labelledby="heading-light">
         <div class="gh-frame-bar">
-          <h2 id="heading-light">${escapeHtml(config.username)} / README.md (Light, 894px)</h2>
-          <span class="canvas-tag">#FFFFFF</span>
+          <h2 id="heading-light">${escapeHtml(config.username)} / README.md (Light mode, 894px GitHub README width)</h2>
+          <span class="canvas-tag">#FFFFFF canvas</span>
         </div>
         ${renderCardStack("light", config, false)}
       </section>
@@ -104,7 +104,7 @@ async function buildPreviewHtml() {
     : `
       <section class="state-box" aria-live="polite">
         <h2>No rendered SVG cards found</h2>
-        <p>profile/cards/ has no SVG files yet. Click Re-render cards above or run <code>node profile/render.mjs</code> to build them.</p>
+        <p>profile/cards/ does not have rendered SVG assets yet. Use Re-render cards above or run <code>node profile/render.mjs</code> to build all light and dark cards.</p>
       </section>
     `;
 
@@ -113,18 +113,18 @@ async function buildPreviewHtml() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(config.username)} / README.md Preview</title>
+  <title>${escapeHtml(config.username)} GitHub Profile README Preview</title>
   <style>
     :root {
-      --bg: #0c0c0c;
-      --panel: #121212;
-      --border: #63635e;
-      --border-subtle: #242424;
-      --text: #f5f5f3;
-      --muted: #94948e;
+      --bg: #10120e;
+      --panel: #171a13;
+      --border: #5f6e46;
+      --border-subtle: #2b3221;
+      --text: #f4f7ec;
+      --muted: #a6b097;
       --accent: #c6f135;
-      --on-accent: #121212;
-      --error-bg: #261212;
+      --on-accent: #141414;
+      --error-bg: #2a1212;
       --error-border: #e06c6c;
       --error-text: #ffd6d6;
     }
@@ -145,12 +145,12 @@ async function buildPreviewHtml() {
 
     button:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.65;
     }
 
     a:focus-visible,
     button:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -161,7 +161,7 @@ async function buildPreviewHtml() {
       background: var(--accent);
       color: var(--on-accent);
       padding: 10px 16px;
-      border-radius: 2px;
+      border-radius: 4px;
       font-weight: 700;
       z-index: 100;
     }
@@ -173,7 +173,7 @@ async function buildPreviewHtml() {
     .topbar {
       border-bottom: 1px solid var(--border-subtle);
       background: var(--panel);
-      padding: 14px 20px;
+      padding: 16px 20px;
     }
 
     .topbar-inner {
@@ -192,22 +192,31 @@ async function buildPreviewHtml() {
       gap: 12px;
     }
 
-    .index-mark {
-      width: 10px;
-      height: 10px;
-      background: var(--accent);
-      flex-shrink: 0;
+    .pixel-mark {
+      display: grid;
+      grid-template-columns: repeat(2, 8px);
+      gap: 3px;
     }
+
+    .pixel-mark span {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .pixel-mark span:nth-child(2) { opacity: 0.55; }
+    .pixel-mark span:nth-child(4) { opacity: 0.25; }
 
     h1 {
       margin: 0;
-      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
       font-weight: 700;
     }
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
@@ -222,27 +231,26 @@ async function buildPreviewHtml() {
       min-height: 44px;
       min-width: 44px;
       padding: 0 14px;
-      border-radius: 2px;
-      border: 1px solid var(--border);
-      background: #161616;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: #1d2118;
       color: var(--text);
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      transition: background-color 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: #202020;
-      border-color: var(--text);
+      background: #272d1f;
+      border-color: var(--accent);
     }
 
     .btn:active:not(:disabled) {
       transform: translateY(1px);
     }
 
-    .btn[aria-pressed="true"],
-    .btn[aria-pressed="true"]:hover:not(:disabled) {
+    .btn[aria-pressed="true"] {
       background: var(--accent);
       color: var(--on-accent);
       border-color: var(--accent);
@@ -250,24 +258,25 @@ async function buildPreviewHtml() {
 
     .btn[aria-pressed="true"]:hover:not(:disabled) {
       background: #d5f65e;
+      color: var(--on-accent);
       border-color: #d5f65e;
     }
 
     main {
       max-width: 960px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 20px 16px 48px;
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      gap: 28px;
     }
 
     .status-banner {
       padding: 12px 16px;
-      border-radius: 2px;
-      border: 1px solid var(--border);
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
       background: var(--panel);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
 
     .status-banner[hidden] {
@@ -284,7 +293,7 @@ async function buildPreviewHtml() {
       width: 100%;
       max-width: 958px;
       margin: 0 auto;
-      border-radius: 2px;
+      border-radius: 8px;
       overflow: hidden;
     }
 
@@ -294,7 +303,7 @@ async function buildPreviewHtml() {
 
     .gh-dark {
       background: #0d1117;
-      border: 1px solid #262c34;
+      border: 1px solid #30363d;
       color: #e6edf3;
     }
 
@@ -305,8 +314,8 @@ async function buildPreviewHtml() {
     }
 
     .gh-frame-bar {
-      padding: 10px 20px;
-      border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.25);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -316,13 +325,14 @@ async function buildPreviewHtml() {
 
     .gh-frame-bar h2 {
       margin: 0;
-      font-size: clamp(0.8rem, 1.7vw, 0.88rem);
+      font-size: clamp(0.82rem, 1.8vw, 0.92rem);
       font-weight: 700;
     }
 
     .canvas-tag {
-      font-size: 0.74rem;
-      padding: 1px 7px;
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 4px;
       border: 1px solid currentColor;
     }
 
@@ -360,8 +370,17 @@ async function buildPreviewHtml() {
     .card-link {
       display: block;
       text-decoration: none;
-      border-radius: 2px;
+      border-radius: 8px;
       min-height: 44px;
+      transition: transform 0.12s ease;
+    }
+
+    .card-link:hover {
+      transform: translateY(-1px);
+    }
+
+    .card-link:active {
+      transform: translateY(1px);
     }
 
     .card-link.half {
@@ -379,8 +398,8 @@ async function buildPreviewHtml() {
 
     .state-box {
       padding: 28px 22px;
-      border-radius: 2px;
-      border: 1px solid var(--border);
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
       background: var(--panel);
     }
 
@@ -390,7 +409,7 @@ async function buildPreviewHtml() {
       padding: 16px 20px 36px;
       border-top: 1px solid var(--border-subtle);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -411,8 +430,8 @@ async function buildPreviewHtml() {
         padding: 12px 14px;
       }
       main {
-        padding: 16px 10px 32px;
-        gap: 20px;
+        padding: 14px 10px 32px;
+        gap: 18px;
       }
       .readme-body {
         padding: 12px 10px;
@@ -436,17 +455,18 @@ async function buildPreviewHtml() {
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <div class="pixel-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <div>
-          <h1>${escapeHtml(config.username)} / README.md</h1>
-          <p class="subtitle">28 standalone SVGs rendered from profile/config.json</p>
+          <h1>${escapeHtml(config.username)} / README.md Preview</h1>
+          <p class="subtitle">28 standalone animated SVGs rendered from profile/config.json</p>
         </div>
       </div>
       <nav class="controls" aria-label="Preview controls">
-        <button type="button" class="btn" id="view-both" aria-pressed="true">Both</button>
-        <button type="button" class="btn" id="view-dark" aria-pressed="false">Dark</button>
-        <button type="button" class="btn" id="view-light" aria-pressed="false">Light</button>
-        <button type="button" class="btn" id="toggle-motion" aria-pressed="false">Static mode</button>
-        <button type="button" class="btn" id="btn-rerender">Re-render</button>
+        <button type="button" class="btn" id="view-both" aria-pressed="true">Both themes</button>
+        <button type="button" class="btn" id="view-dark" aria-pressed="false">Dark only</button>
+        <button type="button" class="btn" id="view-light" aria-pressed="false">Light only</button>
+        <button type="button" class="btn" id="toggle-motion" aria-pressed="false">Pause animations</button>
+        <button type="button" class="btn" id="btn-rerender">Re-render cards</button>
       </nav>
     </div>
   </header>
@@ -457,8 +477,8 @@ async function buildPreviewHtml() {
   </main>
 
   <footer>
-    <span>Edit <code>profile/config.json</code> and click Re-render to rebuild cards.</span>
-    <span>894px GitHub README width</span>
+    <span>Edit <code>profile/config.json</code> and click Re-render cards to preview updates.</span>
+    <span>Width: 894px GitHub README container</span>
   </footer>
 
   <script>
@@ -473,7 +493,7 @@ async function buildPreviewHtml() {
     const rerenderBtn = document.getElementById("btn-rerender");
     const statusBanner = document.getElementById("status-banner");
 
-    let isStatic = false;
+    let isPaused = false;
     let cacheRev = Date.now();
 
     function showStatus(msg, isError) {
@@ -487,7 +507,7 @@ async function buildPreviewHtml() {
       imgs.forEach((img) => {
         const base = img.getAttribute("data-base");
         const params = new URLSearchParams();
-        if (isStatic) params.set("static", "1");
+        if (isPaused) params.set("static", "1");
         params.set("v", String(cacheRev));
         img.src = base + "?" + params.toString();
       });
@@ -506,10 +526,9 @@ async function buildPreviewHtml() {
     viewBtns.light.addEventListener("click", () => setView("light"));
 
     motionBtn.addEventListener("click", () => {
-      isStatic = !isStatic;
-      motionBtn.setAttribute("aria-pressed", isStatic ? "true" : "false");
-      motionBtn.textContent = isStatic ? "Motion enabled" : "Static mode";
-      cacheRev = Date.now();
+      isPaused = !isPaused;
+      motionBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
+      motionBtn.textContent = isPaused ? "Resume animations" : "Pause animations";
       updateCardUrls();
     });
 
@@ -524,7 +543,7 @@ async function buildPreviewHtml() {
         }
         cacheRev = Date.now();
         updateCardUrls();
-        showStatus("Re-rendered 28 light and dark SVG cards and updated README.md.", false);
+        showStatus("Updated all 28 light and dark SVG cards and README.md.", false);
       } catch (err) {
         showStatus("Render error: " + (err.message || String(err)) + " Fix profile/config.json and try again.", true);
       } finally {
