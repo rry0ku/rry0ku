@@ -18,7 +18,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg">
-  <img alt="rry0ku tech stack: Rust, Kotlin, TypeScript, Tauri, Linux, Arch Linux, Hyprland, Wayland, GNU Bash, Lua, Android, Wireshark, Git, Neovim, Docker, FFmpeg" src="./profile/cards/stack-light.svg" width="100%">
+  <img alt="rry0ku tech stack: Rust, C, Kotlin, TypeScript, Tauri, Linux, Arch Linux, GNU Bash, Hyprland, Wayland, Wireshark, Git, Neovim, FFmpeg" src="./profile/cards/stack-light.svg" width="100%">
 </picture>
 </p>
 

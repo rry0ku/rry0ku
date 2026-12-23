@@ -280,7 +280,6 @@ async function renderStackCard(config, palette) {
   const rows = Math.max(1, Math.ceil(tools.length / cols));
   const tileSize = 136;
   const gap = 16;
-  const startX = 40;
   const startY = 68;
   const width = 1280;
   const height = startY + rows * tileSize + (rows - 1) * gap + 34;
@@ -291,27 +290,32 @@ async function renderStackCard(config, palette) {
     `<text x="1240" y="37" text-anchor="end" font-size="12.5" fill="${palette.secondaryText}">${tools.length} tools</text>`
   ];
 
-  tools.forEach((tool, idx) => {
-    const r = Math.floor(idx / cols);
-    const c = idx % cols;
-    const x = startX + c * (tileSize + gap);
-    const y = startY + r * (tileSize + gap);
-    const cx = x + tileSize / 2;
-    const cy = y + tileSize / 2;
-    const half = tileSize / 2;
-    const iconSvg = renderIconMarkup(tool, palette.accent, 38);
+  for (let r = 0; r < rows; r++) {
+    const rowTools = tools.slice(r * cols, (r + 1) * cols);
+    const rowWidth = rowTools.length * tileSize + Math.max(0, rowTools.length - 1) * gap;
+    const rowStartX = Math.round((width - rowWidth) / 2);
 
-    parts.push(
-      `<g transform="translate(${cx},${cy})">`,
-      `<g class="tile t${idx}">`,
-      `<rect x="${-half}" y="${-half}" width="${tileSize}" height="${tileSize}" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1.2"/>`,
-      `<rect x="${half - 14}" y="${-half + 8}" width="6" height="6" rx="1.4" fill="${palette.squares[idx % 2 === 0 ? 4 : 2]}"/>`,
-      `<g transform="translate(-19,-32)">${iconSvg}</g>`,
-      `<text x="0" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="${palette.text}">${escapeXml(tool)}</text>`,
-      `</g>`,
-      `</g>`
-    );
-  });
+    rowTools.forEach((tool, c) => {
+      const idx = r * cols + c;
+      const x = rowStartX + c * (tileSize + gap);
+      const y = startY + r * (tileSize + gap);
+      const cx = x + tileSize / 2;
+      const cy = y + tileSize / 2;
+      const half = tileSize / 2;
+      const iconSvg = renderIconMarkup(tool, palette.accent, 38);
+
+      parts.push(
+        `<g transform="translate(${cx},${cy})">`,
+        `<g class="tile t${idx}">`,
+        `<rect x="${-half}" y="${-half}" width="${tileSize}" height="${tileSize}" rx="6" fill="${palette.surface}" stroke="${palette.border}" stroke-width="1.2"/>`,
+        `<rect x="${half - 14}" y="${-half + 8}" width="6" height="6" rx="1.4" fill="${palette.squares[idx % 2 === 0 ? 4 : 2]}"/>`,
+        `<g transform="translate(-19,-35)">${iconSvg}</g>`,
+        `<text x="0" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="${palette.text}">${escapeXml(tool)}</text>`,
+        `</g>`,
+        `</g>`
+      );
+    });
+  }
 
   const animCss = [
     `@keyframes flipTile{0%{opacity:0;transform:scaleX(.06) scaleY(.9)}6%{opacity:1;transform:scaleX(1.05) scaleY(1.02)}10%,80%{opacity:1;transform:scaleX(1) scaleY(1)}86%,100%{opacity:0;transform:scaleX(.08) scaleY(.92)}}`,

@@ -24,20 +24,18 @@
   ],
   "stack": [
     "Rust",
+    "C",
     "Kotlin",
     "TypeScript",
     "Tauri",
     "Linux",
     "Arch Linux",
+    "GNU Bash",
     "Hyprland",
     "Wayland",
-    "GNU Bash",
-    "Lua",
-    "Android",
     "Wireshark",
     "Git",
     "Neovim",
-    "Docker",
     "FFmpeg"
   ],
   "projects": [

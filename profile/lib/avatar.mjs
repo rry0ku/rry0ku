@@ -62,6 +62,7 @@ export async function readAvatarGrid(avatarPath, gridSize = 40) {
   const cells = [];
   const fgLums = [];
   let maxBgDist = 1;
+  let peakCell = { r: 255, g: 255, b: 255 };
 
   for (let y = 0; y < gridSize; y++) {
     for (let x = 0; x < gridSize; x++) {
@@ -76,26 +77,44 @@ export async function readAvatarGrid(avatarPath, gridSize = 40) {
 
       if (!isBg) {
         fgLums.push(lum);
-        if (dist > maxBgDist) maxBgDist = dist;
+        if (dist > maxBgDist) {
+          maxBgDist = dist;
+          peakCell = { r, g, b };
+        }
       }
-      cells.push({ x, y, isBg, lum, dist });
+      cells.push({ x, y, r, g, b, isBg, lum, dist });
     }
   }
 
+  // Test RGB collinearity along BG -> peakFG to detect a 1-color mark anti-aliased over a dark background.
+  const vx = peakCell.r - bgR;
+  const vy = peakCell.g - bgG;
+  const vz = peakCell.b - bgB;
+  const vLenSq = Math.max(1, vx * vx + vy * vy + vz * vz);
+  let offLineSum = 0;
+  let fgCount = 0;
+  for (const c of cells) {
+    if (c.isBg) continue;
+    const wx = c.r - bgR;
+    const wy = c.g - bgG;
+    const wz = c.b - bgB;
+    const proj = Math.max(0, Math.min(1, (wx * vx + wy * vy + wz * vz) / vLenSq));
+    offLineSum += colorDistance(c.r, c.g, c.b, bgR + proj * vx, bgG + proj * vy, bgB + proj * vz);
+    fgCount++;
+  }
+  const meanOffLine = fgCount ? offLineSum / fgCount : 999;
+  const isSingleColorEmblem = hasPlainBg && bgLum < 0.2 && meanOffLine < 18;
+
   const sortedLums = [...fgLums].sort((a, b) => a - b);
   const p10 = sortedLums[Math.floor(sortedLums.length * 0.1)] ?? 0;
-  const p50 = sortedLums[Math.floor(sortedLums.length * 0.5)] ?? 0.5;
   const p90 = sortedLums[Math.floor(sortedLums.length * 0.9)] ?? 1;
-  // A flat bright mark on a dark plain background clusters most foreground pixels near p90,
-  // with lower values coming only from anti-aliased edge blending into the dark background.
-  const isDarkBgEmblem = hasPlainBg && bgLum < 0.2 && p90 - p50 < 0.12;
 
   return cells.map((cell) => {
     if (cell.isBg) {
       return { x: cell.x, y: cell.y, isBg: true, lightShade: -1, darkShade: -1 };
     }
 
-    if (!isDarkBgEmblem) {
+    if (!isSingleColorEmblem) {
       const t = Math.max(0, Math.min(1, (cell.lum - p10) / Math.max(0.05, p90 - p10)));
       // Dark avatarShades run dark -> bright; light avatarShades run light -> dark.
       // Flipping (1 - t) in light mode keeps eyes/shadows dark and highlights bright in both themes.
