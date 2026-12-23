@@ -18,12 +18,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stats-light.svg">
-  <img alt="rry0ku GitHub statistics (sample data)" src="./profile/cards/stats-light.svg" width="49%">
+  <img alt="rry0ku GitHub statistics" src="./profile/cards/stats-light.svg" width="49%">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/languages-light.svg">
-  <img alt="rry0ku top programming languages (sample data)" src="./profile/cards/languages-light.svg" width="49%">
+  <img alt="rry0ku top programming languages" src="./profile/cards/languages-light.svg" width="49%">
 </picture>
 </p>
 
@@ -31,7 +31,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/streak-light.svg">
-  <img alt="rry0ku contribution calendar and longest streak (sample data)" src="./profile/cards/streak-light.svg" width="100%">
+  <img alt="rry0ku contribution calendar and longest streak" src="./profile/cards/streak-light.svg" width="100%">
 </picture>
 </p>
 
