@@ -41,7 +41,6 @@ const USER_QUERY = `
           endCursor
         }
         nodes {
-          name
           isFork
           stargazerCount
           languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {

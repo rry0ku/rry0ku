@@ -2,7 +2,7 @@ name: Update Profile Cards
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -32,7 +32,7 @@ jobs:
 
       - name: Fetch GitHub profile data
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
         run: node profile/fetch.mjs
 
       - name: Render SVG cards and README
