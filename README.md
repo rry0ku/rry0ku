@@ -61,18 +61,18 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/rry0ku/dexrice">
+<a href="https://github.com/rry0ku/whisperbit">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-3-light.svg">
-  <img alt="rry0ku/dexrice: Arch Linux Hyprland and Dank Material Shell dotfiles and setup script. (Lua)" src="./profile/cards/project-3-light.svg" width="49%">
+  <img alt="rry0ku/whisperbit: Hide encrypted data in images, audio, text, PDFs, QR codes and git commits. (Rust)" src="./profile/cards/project-3-light.svg" width="49%">
 </picture>
 </a>
-<a href="https://github.com/velunahq/veluna-android">
+<a href="https://github.com/rry0ku/reverie">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-4-light.svg">
-  <img alt="velunahq/veluna-android: Native Android streaming client for Veluna written in Kotlin. (Kotlin)" src="./profile/cards/project-4-light.svg" width="49%">
+  <img alt="rry0ku/reverie: A minimal, Vim-inspired Rust TUI music player for Linux. (Rust)" src="./profile/cards/project-4-light.svg" width="49%">
 </picture>
 </a>
 </p>

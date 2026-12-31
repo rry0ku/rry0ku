@@ -35,18 +35,18 @@
       "tags": ["air-gap", "forensics", "security"]
     },
     {
-      "name": "rry0ku/dexrice",
-      "url": "https://github.com/rry0ku/dexrice",
-      "description": "Arch Linux Hyprland and Dank Material Shell dotfiles and setup script.",
-      "language": "Lua",
-      "tags": ["arch-linux", "hyprland", "dotfiles"]
+      "name": "rry0ku/whisperbit",
+      "url": "https://github.com/rry0ku/whisperbit",
+      "description": "Hide encrypted data in images, audio, text, PDFs, QR codes and git commits.",
+      "language": "Rust",
+      "tags": ["steganography", "encryption", "security"]
     },
     {
-      "name": "velunahq/veluna-android",
-      "url": "https://github.com/velunahq/veluna-android",
-      "description": "Native Android streaming client for Veluna written in Kotlin.",
-      "language": "Kotlin",
-      "tags": ["android", "kotlin", "mobile"]
+      "name": "rry0ku/reverie",
+      "url": "https://github.com/rry0ku/reverie",
+      "description": "A minimal, Vim-inspired Rust TUI music player for Linux.",
+      "language": "Rust",
+      "tags": ["tui", "ratatui", "linux"]
     }
   ],
   "links": [
